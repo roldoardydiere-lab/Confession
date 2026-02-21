@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Confession spéciale 💌</title>
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: url('IMG-20260221-WA0007.jpg') no-repeat center center fixed;
+    background-size: cover;
+    color: white;
+}
+
+.container {
+    position: absolute;
+    top: 20%;
+    width: 100%;
+    text-align: center;
+}
+
+input, button {
+    padding: 10px;
+    font-size: 16px;
+    margin: 5px;
+    border-radius: 10px;
+    border: none;
+}
+
+#messageBox {
+    position: absolute;
+    bottom: 20%;
+    width: 100%;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.heart {
+    position: absolute;
+    font-size: 20px;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    0% { top: -10px; }
+    100% { top: 100vh; }
+}
+</style>
+</head>
+<body>
+
+<audio id="audio"></audio>
+
+<div class="container">
+    <h2>Écrit ton prénom 💕</h2>
+    <input type="text" id="prenom">
+    <br>
+    <button onclick="startConfession()">Valider</button>
+</div>
+
+<div id="messageBox"></div>
+
+<script>
+
+let audio = document.getElementById("audio");
+let messageBox = document.getElementById("messageBox");
+let texteIndex = 0;
+let texteComplet = "";
+let intervalTexte;
+let paroles1 = [
+    { time: 15, text: "Depuis que je t'ai vue blah blah blah..." },
+    { time: 27, text: "Réellement je ne sais même pas quoi te dire, tu vas me trouver débile mais j'ai monté ça pour te plaire " },
+    { time: 39, text: "bon voilà je l'ai fait et puis quoi encore. Désolé je ne suis plus seul dans ma tête depuis un momemnt " },
+    { time: 47, text: "Je ne sais pas à quoi je m'attendais en faisant celà mais je l'ai fait " },
+    { time: 57, text: "Je me dis que je ne suis peut être pas bien pour toi ou que je ne t'interesse pas bah je m'étais résolu " },
+    { time: 68, text: "du mois c'est ce que je croyais mais je croi qu'une partie de moi continue à espérer jusqu'à je me suis rendu compte qu'on a jais eu une vraie conversation à propos de ça " },
+    { time: 75, text: "je t'ai dit que je voulais te connaitre mais je n'ai jamais fait de mon mieux pour le faire alors je vais commencer par te parler de moi "},
+    { time: 95, text: "tu connais déjà mon nom et la partie que je fais voir, là je vais te parler de qui je suis" },
+    { time: 135, text: "je suis un gros loser qui a toujours eu besoin de motivation pour faire quelque chose que ça soit à l'école, à la maison j'en passe " },
+    { time: 145, text: "ma vie n'a pas toujours ressemblé à ça j'ai été un pétit fils à papa qui faisais du n'importe quoi" },
+    { time: 155, text: "je n'ai jamais eu de relation sérieuse car je croyais que ma vie c'était ce que je vivais avec mes parents, je pouvais faire ce que je voulais sans me soucier des autre " },
+    { time: 165, text: "des fois je me demande si tout était comme avant quel genre de personne je serais devenu aujourd'hui? "},
+    { time: 175, text: "Depuis ma venu à brazza j'ai toujours fais en sorte d'être une personne differente qui cause avec tout le monde, qui souri. J'essais de devenir bon envers les autre "},
+    { time: 185, text: "et tu es la premiere fille qui m'a tappé à l'oeil, peut être même la seule aussi "},
+    { time: 195, text: "me voilà 3 ans déjà tout seul essayons de survivre à ma maniere " },
+    { time: 200, text: "et maintenant la continuté " }
+
+];  
+
+let paroles2 = [
+    { time: 0, text: "C'était tout ce que mes amis ne connaisse pas de moi " },
+    { time: 6, text: "J'ai choisi cette chanson pour que tu sois mon pansement car je saigne au fond" },
+    { time: 14, text: "mais avant ça je dois d'abord te connaitre si tu me le permet bien sûr " },
+    { time: 22, text: "Je veux construire quelque chose, je veux apprendre à aimer avec toi " },
+];
+
+function synchroniserParoles(paroles) {
+    let index = 0;
+
+    audio.ontimeupdate = function() {
+        if (index < paroles.length && audio.currentTime >= paroles[index].time) {
+            messageBox.innerHTML = paroles[index].text;
+            index++;
+        }
+    };
+}
+// 💗 Coeurs animés
+function createHeart() {
+    let heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "❤️";
+    heart.style.left = Math.random() * window.innerWidth + "px";
+    heart.style.animationDuration = (3 + Math.random() * 5) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 8000);
+}
+setInterval(createHeart, 500);
+
+// 🎬 Effet texte qui défile (lettre par lettre)
+function defilerTexte(texte) {
+    texteComplet = texte;
+    texteIndex = 0;
+    messageBox.innerHTML = "";
+    
+    clearInterval(intervalTexte);
+    intervalTexte = setInterval(() => {
+        if (texteIndex < texteComplet.length) {
+            messageBox.innerHTML += texteComplet.charAt(texteIndex);
+            texteIndex++;
+        }
+    }, 50);
+}
+
+// 💌 Démarrage
+function startConfession() {
+    let prenom = document.getElementById("prenom").value;
+    if (prenom.trim() === "") {
+        alert("Entre ton prénom 😅");
+        return;
+    }
+
+    defilerTexte("Bonjour ou bonsoir" + prenom + 
+    " ❤️ c'est probablement la meilleur chose que j'ai fait pour une fille ");
+
+    lancerPremiereChanson();
+}
+
+// 🎵 Première chanson
+function lancerPremiereChanson() {
+    audio.src = "Meiitod - Adieu(MP3_160K).mp3";
+    audio.play();
+    synchroniserParoles(paroles1);
+
+    audio.onended = function() {
+        if (confirm("Veux-tu savoir ce que je veux ? 💕")) {
+            lancerDeuxiemeChanson();
+        }
+    };
+}
+
+// 🎵 Deuxième chanson
+function lancerDeuxiemeChanson() {
+    audio.src = "pensement.mp3";
+    audio.play();
+
+    synchroniserParoles(paroles2);
+
+    audio.onended = function() {
+        if (confirm("Alors... Veux-tu sortir avec moi ? 💍")) {
+            defilerTexte("Evois moi un message avec un coeur");
+        } else {
+            defilerTexte("Envoi moi un message bizzare je comprendrais");
+        }
+    };
+}
+
+</script>
+
+</body>
+</html>
